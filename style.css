@@ -511,6 +511,13 @@ h3 {
   box-shadow: var(--shadow-soft);
   position: relative;
   transition: all 0.8s var(--easing-spring);
+  scale: 1;
+}
+
+.phone-mockup:hover {
+  scale: 1.04;
+  box-shadow: 0 30px 80px rgba(28, 27, 46, 0.2);
+  z-index: 30;
 }
 
 .phone-bezel {

@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+// Executed immediately since React imports this when the DOM tree is ready
     /* =========================================
        1. Custom Cursor & Trail Logic
        ========================================= */
@@ -125,50 +125,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 80) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    }, { passive: true });
-
-    /* =========================================
-       3. Intersection Observer (Scroll Triggers)
-       ========================================= */
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px 0px -15% 0px', // Trigger when element is 15% from bottom
-        threshold: 0
-    };
-
-    const scrollObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('in-view');
-                
-                // Start counters if stats section
-                if (entry.target.classList.contains('stats-bar') && !entry.target.dataset.counted) {
-                    entry.target.dataset.counted = "true";
-                    startCounters(entry.target);
-                }
-            } else {
-                // Remove to allow re-animation on scroll up/down
-                const rect = entry.boundingClientRect;
-                if (rect.top > 0) { // Only remove if scrolling back up above the element
-                    entry.target.classList.remove('in-view');
-                }
-            }
-        });
-    }, observerOptions);
-
-    // Elements to observe (excluding hero on-load animations)
-    document.querySelectorAll('.scroll-trigger, .step-row, .step-text, .step-phone, .df-left, .phone-left, .phone-right').forEach(el => {
-        scrollObserver.observe(el);
-    });
-
-    // Staggered lists
-    document.querySelectorAll('.features-grid, .testi-grid, .cta-buttons, .f-right, .large-phone-container, .checkpoints').forEach(container => {
-        const children = container.children;
-        Array.from(children).forEach((child, index) => {
             child.style.transitionDelay = `${index * 0.1}s`;
             scrollObserver.observe(child);
         });
@@ -266,4 +222,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, { passive: true });
 
+// Wrapper closed
+
+/* =========================================
+   7. Smooth Scroll & Navbar Anchor Fix
+   ========================================= */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+            e.preventDefault();
+            const navbar = document.getElementById('navbar');
+            const navbarHeight = navbar ? navbar.offsetHeight : 80;
+            const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - navbarHeight;
+            
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
+            });
+            
+            // Update URL hash seamlessly
+            window.history.pushState(null, null, targetId);
+        }
+    });
 });
